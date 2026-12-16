@@ -3,14 +3,12 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [ '**' ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      LIBV2RAY_TAG: v26.12.11   # 2dust/AndroidLibXrayLite
-      HEV_TAG: 2.21.0           # heiher/hev-socks5-tunnel
       NDK_VERSION: 27.2.12479018
     steps:
       - uses: actions/checkout@v4
@@ -20,20 +18,24 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install Android SDK packages
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK & NDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;${NDK_VERSION}"
 
       - name: Download Xray core (libv2ray.aar)
         run: |
           mkdir -p app/libs
           curl -fL --retry 3 -o app/libs/libv2ray.aar \
-            "https://github.com/2dust/AndroidLibXrayLite/releases/download/${LIBV2RAY_TAG}/libv2ray.aar"
+            "https://github.com/2dust/AndroidLibXrayLite/releases/latest/download/libv2ray.aar"
+          ls -lh app/libs/libv2ray.aar
 
       - name: Fetch hev-socks5-tunnel sources
         run: |
-          git clone --depth 1 --branch "${HEV_TAG}" --recursive --shallow-submodules \
+          rm -rf app/src/main/jni/hev-socks5-tunnel
+          git clone --depth 1 --recursive --shallow-submodules \
             https://github.com/heiher/hev-socks5-tunnel app/src/main/jni/hev-socks5-tunnel
 
       - uses: gradle/actions/setup-gradle@v4
