@@ -16,9 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - uses: android-actions/setup-android@v3
+          java-version: '17'
 
       - name: Install Android SDK & NDK
         run: |
@@ -30,7 +28,6 @@ jobs:
           mkdir -p app/libs
           curl -fL --retry 3 -o app/libs/libv2ray.aar \
             "https://github.com/2dust/AndroidLibXrayLite/releases/latest/download/libv2ray.aar"
-          ls -lh app/libs/libv2ray.aar
 
       - name: Fetch hev-socks5-tunnel sources
         run: |
@@ -40,7 +37,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: '8.9'
 
       - name: Build release APK
         run: gradle :app:assembleRelease --no-daemon --stacktrace
